@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [${{ inputs.ref1 }}, ${{ inputs.ref2 }}]
+        ref: ["${{ inputs.ref1 }}", "${{ inputs.ref2 }}"]
     steps:
       - uses: actions/checkout@v4
         with:
