@@ -34,5 +34,5 @@ jobs:
       - name: Install deps
         run: brew install pkg-config nasm yasm
       - uses: dtolnay/rust-toolchain@stable
-      - name: cargo check (lib, macOS code included)
-        run: cargo check --lib --locked --features hwcodec,linux-pkg-config
+      - name: cargo check (lib, macOS capture code included, without hwcodec which needs vcpkg ffmpeg)
+        run: cargo check --lib --locked --features linux-pkg-config
