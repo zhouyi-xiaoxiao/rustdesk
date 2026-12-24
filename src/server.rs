@@ -608,7 +608,15 @@ impl Server {
                 video_service_count += 1;
             }
         }
-        *scrap::quartz::ENABLE_RETINA.lock().unwrap() = video_service_count < 2;
+        // Optional host-side opt-out of native Retina capture: set "disable-retina-capture" = "Y"
+        // in RustDesk2.toml [options]. With Retina disabled the display reports its logical size,
+        // so a Retina Mac is captured at e.g. 1728x1117 instead of 3456x2234 (about 4x fewer
+        // pixels; the effect on encode time and bitrate has to be measured). Display size and
+        // mouse/cursor coordinate mapping derive from Display::scale(), as they already do when
+        // two or more displays are captured. Read whenever video subscriptions change.
+        let force_logical =
+            hbb_common::config::option2bool("disable-retina-capture", &Config::get_option("disable-retina-capture"));
+        *scrap::quartz::ENABLE_RETINA.lock().unwrap() = video_service_count < 2 && !force_logical;
     }
 }
 
