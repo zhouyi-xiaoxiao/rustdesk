@@ -1,0 +1,37 @@
+name: macOS cargo check (fork CI)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref1:
+        description: First branch or SHA to check
+        required: true
+        default: feat/macos-logical-resolution-capture
+      ref2:
+        description: Second branch or SHA to check
+        required: true
+        default: feat/notify-frame-fetched-after-send
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: cargo check ${{ matrix.ref }}
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [${{ inputs.ref1 }}, ${{ inputs.ref2 }}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          submodules: recursive
+      - name: Show commit
+        run: git log -1 --format='%H %s'
+      - name: Install deps
+        run: brew install pkg-config nasm yasm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo check (lib, macOS code included)
+        run: cargo check --lib --locked --features hwcodec,linux-pkg-config
