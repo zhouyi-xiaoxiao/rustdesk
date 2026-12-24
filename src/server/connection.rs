@@ -1165,12 +1165,21 @@ impl Connection<'_> {
                     }
                 }
                 Some((instant, value)) = rx_video.recv() => {
+                    let send_res = conn.stream.send(&value as &Message).await;
+                    // Notify only after the frame has been handed to the socket, and also when the
+                    // send fails, so the capture loop is not left waiting for this connection.
+                    // Before, the capture loop was released as soon as this loop dequeued the frame.
+                    // The capture loop already waits for this notice (up to 3000 ms), so the video
+                    // channel normally holds about one frame ahead; the difference is that the wait
+                    // now includes the socket write, which blocks once the kernel send buffer is
+                    // full. Trade-off: capture/encode no longer overlap with that write, and the
+                    // slowest viewer paces the shared capture loop.
                     if !conn.video_ack_required {
                         if let Some(message::Union::VideoFrame(vf)) = &value.union {
                             video_service::notify_video_frame_fetched(vf.display as usize, id, Some(instant.into()));
                         }
                     }
-                    if let Err(err) = conn.stream.send(&value as &Message).await {
+                    if let Err(err) = send_res {
                         conn.on_close(&err.to_string(), true).await;
                         break;
                     }
