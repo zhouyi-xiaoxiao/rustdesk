@@ -17,12 +17,13 @@ permissions:
 
 jobs:
   check:
-    name: cargo check ${{ matrix.ref }}
-    runs-on: macos-latest
+    name: cargo check ${{ matrix.ref }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         ref: ["${{ inputs.ref1 }}", "${{ inputs.ref2 }}"]
+        os: [macos-15, macos-26]
     steps:
       - uses: actions/checkout@v4
         with:
